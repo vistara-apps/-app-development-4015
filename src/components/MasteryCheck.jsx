@@ -1,268 +1,272 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { CheckCircle, XCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle, XCircle, Trophy, RefreshCw, ArrowLeft } from 'lucide-react';
+import Button from './Button';
 
-const MasteryCheck = ({ problem, onComplete, variant = 'quiz' }) => {
+const MasteryCheck = ({ 
+  questions = [], 
+  onComplete,
+  onRetry,
+  variant = 'quiz'
+}) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState({});
-  const [isComplete, setIsComplete] = useState(false);
-  const [passed, setPassed] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const [results, setResults] = useState(null);
 
-  // Mock mastery questions based on the problem
-  const questions = [
-    {
-      id: 1,
-      question: "Why did we subtract 5 from both sides in step 2?",
-      options: [
-        "To make the numbers smaller",
-        "To isolate the term with x",
-        "To check our work",
-        "Because 5 is odd"
-      ],
-      correct: 1,
-      explanation: "We subtract 5 to isolate the x term (2x) on one side of the equation."
-    },
-    {
-      id: 2,
-      question: "What mathematical property allows us to divide both sides by 2?",
-      options: [
-        "Commutative property",
-        "Distributive property", 
-        "Equality property",
-        "Associative property"
-      ],
-      correct: 2,
-      explanation: "The equality property states that if we do the same operation to both sides of an equation, it remains equal."
-    },
-    {
-      id: 3,
-      question: "How can you verify that x = 4 is correct?",
-      options: [
-        "Substitute back into original equation",
-        "Ask a friend",
-        "Use a calculator",
-        "Draw a graph"
-      ],
-      correct: 0,
-      explanation: "Substituting x = 4 into 2x + 5 = 13 gives us 2(4) + 5 = 8 + 5 = 13 ✓"
-    }
-  ];
+  const handleAnswer = (questionId, answerIndex) => {
+    setAnswers({
+      ...answers,
+      [questionId]: answerIndex
+    });
+  };
 
-  const handleAnswer = (optionIndex) => {
-    const newAnswers = { ...answers, [currentQuestion]: optionIndex };
-    setAnswers(newAnswers);
-
+  const handleNext = () => {
     if (currentQuestion < questions.length - 1) {
-      setTimeout(() => {
-        setCurrentQuestion(currentQuestion + 1);
-      }, 1000);
+      setCurrentQuestion(currentQuestion + 1);
     } else {
-      // Calculate score
-      const correct = questions.reduce((acc, q, index) => {
-        return acc + (newAnswers[index] === q.correct ? 1 : 0);
-      }, 0);
-      
-      const percentCorrect = (correct / questions.length) * 100;
-      const didPass = percentCorrect >= 66; // Need 2/3 correct
-      
-      setPassed(didPass);
-      setIsComplete(true);
-      
-      if (didPass) {
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 3000);
-      }
-      
-      onComplete(didPass);
+      calculateResults();
     }
   };
 
-  const resetQuiz = () => {
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(currentQuestion - 1);
+    }
+  };
+
+  const calculateResults = () => {
+    const correct = questions.filter(q => answers[q.id] === q.correctIndex).length;
+    const total = questions.length;
+    const percentage = Math.round((correct / total) * 100);
+    const passed = percentage >= 70; // 70% threshold
+
+    const result = {
+      correct,
+      total,
+      percentage,
+      passed,
+      answers: answers
+    };
+
+    setResults(result);
+    setShowResults(true);
+    onComplete?.(result);
+  };
+
+  const handleRetry = () => {
     setCurrentQuestion(0);
     setAnswers({});
-    setIsComplete(false);
-    setPassed(false);
+    setShowResults(false);
+    setResults(null);
+    onRetry?.();
   };
 
-  if (variant === 'passed' || (isComplete && passed)) {
+  // Confetti animation for passed state
+  if (variant === 'passed') {
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-gradient-to-br from-success/20 to-accent/20 border border-success/30 rounded-lg p-6 text-center relative overflow-hidden"
-      >
-        {showConfetti && (
-          <div className="absolute inset-0 pointer-events-none">
-            {[...Array(50)].map((_, i) => (
-              <motion.div
+      <div className="max-w-2xl mx-auto text-center space-y-6 animate-scale-in">
+        {/* Confetti Effect */}
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center justify-center">
+            {[...Array(12)].map((_, i) => (
+              <div
                 key={i}
-                initial={{ 
-                  x: Math.random() * 400,
-                  y: -10,
-                  opacity: 1,
-                  scale: Math.random() * 0.5 + 0.5
+                className="absolute w-2 h-2 bg-primary rounded-full animate-confetti"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  animationDelay: `${Math.random() * 1000}ms`,
+                  backgroundColor: i % 3 === 0 ? 'hsl(262, 83%, 58%)' : i % 3 === 1 ? 'hsl(142, 76%, 36%)' : 'hsl(0, 84%, 60%)'
                 }}
-                animate={{ 
-                  y: 400,
-                  opacity: 0,
-                  rotate: Math.random() * 360
-                }}
-                transition={{ 
-                  duration: Math.random() * 2 + 2,
-                  ease: "easeOut"
-                }}
-                className="absolute w-2 h-2 bg-primary rounded"
               />
             ))}
           </div>
-        )}
-        
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.2, type: "spring" }}
-        >
-          <CheckCircle className="h-16 w-16 text-success mx-auto mb-4" />
-        </motion.div>
-        
-        <h3 className="text-2xl font-bold text-success mb-2">You got this! 🎉</h3>
-        <p className="text-text-muted mb-4">
-          You've mastered this concept and can solve similar problems independently.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            onClick={() => onComplete(true)}
-            className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-hover transition-colors"
-          >
-            Continue Learning
-          </button>
-          <button
-            onClick={() => {/* Generate practice problem */}}
-            className="px-4 py-2 border border-border rounded-md hover:bg-surface-hover transition-colors"
-          >
-            Practice Similar
-          </button>
+          
+          <div className="relative z-10 w-24 h-24 bg-success rounded-full flex items-center justify-center mx-auto mb-6 shadow-glow">
+            <Trophy className="w-12 h-12 text-white" />
+          </div>
         </div>
-      </motion.div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl font-bold text-text">You got this! 🎉</h2>
+          <p className="text-text-muted">
+            Great job! You've demonstrated a solid understanding of this concept. 
+            You're ready to tackle similar problems on your own.
+          </p>
+        </div>
+
+        <div className="bg-success/10 border border-success/20 rounded-lg p-6">
+          <div className="flex items-center justify-center space-x-2 text-success mb-3">
+            <CheckCircle className="w-5 h-5" />
+            <span className="font-semibold">Concept Mastery Achieved</span>
+          </div>
+          <p className="text-sm text-text-muted">
+            You can now confidently solve similar problems. Consider exploring related concepts to deepen your understanding.
+          </p>
+        </div>
+
+        <Button variant="primary" size="lg" onClick={() => window.location.reload()}>
+          Solve Another Problem
+        </Button>
+      </div>
     );
   }
 
-  if (isComplete && !passed) {
+  // Results display
+  if (showResults && results) {
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-surface border border-border rounded-lg p-6 text-center"
-      >
-        <XCircle className="h-12 w-12 text-error mx-auto mb-4" />
-        <h3 className="text-xl font-semibold mb-2">Let's practice more</h3>
-        <p className="text-text-muted mb-4">
-          You got {Object.values(answers).filter((answer, i) => answer === questions[i].correct).length} out of {questions.length} correct. 
-          Let's strengthen your understanding with some practice.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            onClick={resetQuiz}
-            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-hover transition-colors"
-          >
-            <RotateCcw className="h-4 w-4 mr-2" />
-            Try Again
-          </button>
-          <button
-            onClick={() => {/* Generate practice problems */}}
-            className="px-4 py-2 border border-border rounded-md hover:bg-surface-hover transition-colors"
-          >
-            Generate Practice
-          </button>
+      <div className="max-w-2xl mx-auto space-y-6 animate-slide-up">
+        <div className="text-center">
+          <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
+            results.passed ? 'bg-success' : 'bg-error'
+          }`}>
+            {results.passed ? (
+              <CheckCircle className="w-8 h-8 text-white" />
+            ) : (
+              <XCircle className="w-8 h-8 text-white" />
+            )}
+          </div>
+          
+          <h2 className="text-xl font-bold text-text mb-2">
+            {results.passed ? 'Great job!' : 'Almost there!'}
+          </h2>
+          
+          <p className="text-text-muted">
+            You got {results.correct} out of {results.total} questions correct ({results.percentage}%)
+          </p>
         </div>
-      </motion.div>
+
+        {/* Question Review */}
+        <div className="space-y-3">
+          <h3 className="font-semibold text-text">Review your answers:</h3>
+          
+          {questions.map((question, index) => {
+            const userAnswer = results.answers[question.id];
+            const isCorrect = userAnswer === question.correctIndex;
+            
+            return (
+              <div key={question.id} className="bg-surface border border-border rounded-lg p-4">
+                <div className="flex items-start space-x-3">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center mt-1 ${
+                    isCorrect ? 'bg-success' : 'bg-error'
+                  }`}>
+                    {isCorrect ? (
+                      <CheckCircle className="w-4 h-4 text-white" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-white" />
+                    )}
+                  </div>
+                  
+                  <div className="flex-1">
+                    <p className="text-text mb-2">{question.question}</p>
+                    <div className="space-y-1 text-sm">
+                      <p className="text-text-muted">
+                        <strong>Your answer:</strong> {question.options[userAnswer]}
+                      </p>
+                      {!isCorrect && (
+                        <p className="text-success">
+                          <strong>Correct answer:</strong> {question.options[question.correctIndex]}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          {!results.passed && (
+            <Button variant="secondary" onClick={handleRetry}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Try Again
+            </Button>
+          )}
+          
+          <Button variant="primary" onClick={() => window.location.reload()}>
+            Solve Another Problem
+          </Button>
+        </div>
+      </div>
     );
   }
 
-  const currentQ = questions[currentQuestion];
-  const selectedAnswer = answers[currentQuestion];
+  // Quiz interface
+  const question = questions[currentQuestion];
+  const hasAnswered = answers[question?.id] !== undefined;
+  const isLastQuestion = currentQuestion === questions.length - 1;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-surface border border-border rounded-lg p-6"
-    >
-      <div className="flex items-center gap-2 mb-6">
-        <Sparkles className="h-5 w-5 text-primary" />
-        <h3 className="text-lg font-semibold">Test Your Understanding</h3>
+    <div className="max-w-2xl mx-auto space-y-6 animate-slide-up">
+      {/* Progress */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold text-text">Test Your Understanding</h2>
         <span className="text-sm text-text-muted">
-          ({currentQuestion + 1} of {questions.length})
+          {currentQuestion + 1} of {questions.length}
         </span>
       </div>
-
-      <div className="mb-6">
-        <h4 className="text-lg mb-4">{currentQ.question}</h4>
-        
-        <div className="space-y-3">
-          {currentQ.options.map((option, index) => (
-            <motion.button
-              key={index}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleAnswer(index)}
-              disabled={selectedAnswer !== undefined}
-              className={`
-                w-full text-left p-4 rounded-lg border transition-all
-                ${selectedAnswer === index
-                  ? index === currentQ.correct 
-                    ? 'border-success bg-success/10 text-success'
-                    : 'border-error bg-error/10 text-error'
-                  : selectedAnswer !== undefined && index === currentQ.correct
-                    ? 'border-success bg-success/10 text-success'
-                    : 'border-border hover:border-primary hover:bg-surface-hover'
-                }
-                ${selectedAnswer !== undefined ? 'cursor-default' : 'cursor-pointer'}
-              `}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`
-                  w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-medium
-                  ${selectedAnswer === index
-                    ? index === currentQ.correct 
-                      ? 'border-success bg-success text-white'
-                      : 'border-error bg-error text-white'
-                    : selectedAnswer !== undefined && index === currentQ.correct
-                      ? 'border-success bg-success text-white'
-                      : 'border-border'
-                  }
-                `}>
-                  {String.fromCharCode(65 + index)}
-                </div>
-                <span>{option}</span>
-              </div>
-            </motion.button>
-          ))}
-        </div>
-
-        {selectedAnswer !== undefined && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="mt-4 p-4 bg-bg/50 rounded-lg"
-          >
-            <p className="text-sm text-text-muted">{currentQ.explanation}</p>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Progress bar */}
-      <div className="w-full bg-surface-hover rounded-full h-2">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
-          className="bg-primary h-2 rounded-full transition-all"
+      
+      <div className="w-full bg-border rounded-full h-2">
+        <div 
+          className="bg-primary h-2 rounded-full transition-all duration-300"
+          style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
         />
       </div>
-    </motion.div>
+
+      {/* Question */}
+      {question && (
+        <div className="bg-surface border border-border rounded-lg p-6 space-y-4">
+          <h3 className="text-lg font-medium text-text">{question.question}</h3>
+          
+          <div className="space-y-3">
+            {question.options.map((option, index) => {
+              const isSelected = answers[question.id] === index;
+              
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleAnswer(question.id, index)}
+                  className={`w-full text-left p-4 rounded-md border transition-all ${
+                    isSelected 
+                      ? 'border-primary bg-primary/10 text-text' 
+                      : 'border-border hover:border-primary/50 hover:bg-surface-hover text-text'
+                  }`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-4 h-4 rounded-full border-2 ${
+                      isSelected ? 'border-primary bg-primary' : 'border-text-muted'
+                    }`}>
+                      {isSelected && <div className="w-full h-full rounded-full bg-white scale-50" />}
+                    </div>
+                    <span>{option}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Navigation */}
+      <div className="flex items-center justify-between">
+        <Button 
+          variant="ghost" 
+          onClick={handlePrevious}
+          disabled={currentQuestion === 0}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Previous
+        </Button>
+        
+        <Button 
+          variant="primary" 
+          onClick={handleNext}
+          disabled={!hasAnswered}
+        >
+          {isLastQuestion ? 'Finish' : 'Next'}
+        </Button>
+      </div>
+    </div>
   );
 };
 

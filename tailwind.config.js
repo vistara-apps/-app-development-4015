@@ -37,24 +37,29 @@ export default {
         'xl': '32px',
       },
       animation: {
-        'fade-in': 'fadeIn 0.25s ease-out',
-        'scale-in': 'scaleIn 0.15s ease-out',
-        'slide-up': 'slideUp 0.25s ease-out',
+        'fade-in': 'fadeIn 250ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'scale-in': 'scaleIn 150ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'slide-up': 'slideUp 250ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'confetti': 'confetti 1000ms ease-out',
       },
       keyframes: {
         fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
+          'from': { opacity: '0' },
+          'to': { opacity: '1' }
         },
         scaleIn: {
-          '0%': { transform: 'scale(0.95)', opacity: '0' },
-          '100%': { transform: 'scale(1)', opacity: '1' },
+          'from': { transform: 'scale(0.95)', opacity: '0' },
+          'to': { transform: 'scale(1)', opacity: '1' }
         },
         slideUp: {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+          'from': { transform: 'translateY(20px)', opacity: '0' },
+          'to': { transform: 'translateY(0)', opacity: '1' }
         },
-      },
+        confetti: {
+          '0%': { transform: 'scale(0) rotate(0deg)', opacity: '1' },
+          '100%': { transform: 'scale(1) rotate(180deg)', opacity: '0' }
+        }
+      }
     },
   },
   plugins: [],

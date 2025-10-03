@@ -5,31 +5,27 @@
 :root {
   --color-bg: hsl(240, 10%, 3.9%);
   --color-text: hsl(0, 0%, 98%);
-  --color-primary: hsl(262, 83%, 58%);
-  --color-surface: hsl(240, 5.9%, 10%);
+  --color-error: hsl(0, 84%, 60%);
+  --color-accent: hsl(142, 76%, 36%);
   --color-border: hsl(240, 3.7%, 15.9%);
+  --color-primary: hsl(262, 83%, 58%);
+  --color-success: hsl(142, 76%, 36%);
+  --color-surface: hsl(240, 5.9%, 10%);
+  --color-text-muted: hsl(240, 5%, 64.9%);
+  --color-primary-hover: hsl(262, 83%, 48%);
+  --color-surface-hover: hsl(240, 5.9%, 15%);
 }
 
 body {
+  margin: 0;
   background-color: var(--color-bg);
   color: var(--color-text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: hsl(240, 5.9%, 10%);
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(240, 3.7%, 15.9%);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(240, 5%, 25%);
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
 }
